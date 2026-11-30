@@ -176,6 +176,19 @@ class MainActivity : AppCompatActivity() {
         }
 
         loadModelWithProgress()
+        // ─── handle intent on first launch (or if activity wasn't running yet) ───
+        handleIntent(getIntent());
+    }
+
+    /** Extracts text from any incoming intent and places it in input window.  */
+    private fun handleIntent(intent: Intent?) {
+        if (intent == null) return
+
+        if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
+            val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
+            etvInput.setText(sharedText)
+        }
+        // Fall through: no actionable intent data found.
     }
 
     /** Returns the resolved source language code. */
@@ -427,5 +440,11 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Called when the activity is already running and receives a new share intent.  */
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        handleIntent(intent)
     }
 }
